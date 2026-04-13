@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physique Master AI | Custom Plan</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .card { background-color: white; padding: 35px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); width: 100%; max-width: 550px; }
+        h2 { text-align: center; color: #1a73e8; margin-bottom: 25px; }
+        h3 { color: #1a73e8; border-bottom: 2px solid #e8f0fe; padding-bottom: 5px; margin-top: 20px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #5f6368; font-weight: 600; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #e8eaed; border-radius: 10px; font-size: 16px; }
+        button { width: 100%; padding: 15px; background-color: #1a73e8; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        button:hover { background-color: #1557b0; }
+        
+        #plan-page { display: none; }
+        .result-highlight { background: #e8f0fe; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 20px; }
+        .protein-box { color: #1967d2; font-size: 20px; font-weight: bold; }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 10px; color: #3c4043; line-height: 1.5; }
+        .back-btn { background-color: #5f6368; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="input-page">
+        <h2>Physique Master 💪</h2>
+        <form id="dietForm">
+            <div class="input-group">
+                <label>Gender</label>
+                <select id="gender"><option value="male">Male</option><option value="female">Female</option></select>
+            </div>
+            <div class="input-group"><label>Age</label><input type="number" id="age" required></div>
+            <div class="input-group"><label>Weight (kg)</label><input type="number" id="weight" required></div>
+            <div class="input-group"><label>Height (cm)</label><input type="number" id="height" required></div>
+            <div class="input-group">
+                <label>Goal</label>
+                <select id="goal">
+                    <option value="cut">Lose Fat (Cutting)</option>
+                    <option value="bulk">Gain Muscle (Bulking)</option>
+                </select>
+            </div>
+            <button type="submit">Generate My Custom Plan</button>
+        </form>
+    </div>
+
+    <div class="card" id="plan-page">
+        <h2>Your Custom Plan 📋</h2>
+        <div class="result-highlight">
+            <p id="calories-result"></p>
+            <p class="protein-box" id="protein-result"></p>
+        </div>
+
+        <h3>Nutrition Strategy 🍎</h3>
+        <ul id="nutrition-list"></ul>
+
+        <h3>Workout Strategy ⚡</h3>
+        <ul id="workout-list"></ul>
+
+        <button class="back-btn" onclick="window.location.reload()">Back to Edit</button>
+    </div>
+
+    <script>
+        document.getElementById('dietForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const age = parseFloat(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const goal = document.getElementById('goal').value;
+
+            // 1. حساب السعرات الأساسية
+            let bmr = (gender === "male") 
+                ? (10 * weight) + (6.25 * height) - (5 * age) + 5 
+                : (10 * weight) + (6.25 * height) - (5 * age) - 161;
+
+            let tdee = bmr * 1.55;
+            let finalCalories = (goal === "cut") ? tdee - 500 : tdee + 500;
+            let protein = weight * 2;
+
+            // 2. منطق النصائح الغذائية (Dynamic Nutrition)
+            let nutritionTips = [];
+            if (goal === "cut") {
+                nutritionTips = [
+                    "Eat high-volume foods like leafy greens and broccoli to feel full.",
+                    "Increase fiber intake (oats, legumes) to control hunger.",
+                    "Prioritize lean protein (chicken breast, egg whites, white fish).",
+                    "Limit liquid calories; stick to water, black coffee, or tea."
+                ];
+            } else {
+                nutritionTips = [
+                    "Include healthy fats like avocado and nuts to hit calorie goals.",
+                    "Eat more complex carbs (brown rice, pasta, sweet potato) for energy.",
+                    "Don't skip meals; try to eat every 3-4 hours.",
+                    "Liquid calories like fruit smoothies or protein shakes can help you bulk."
+                ];
+            }
+
+            // 3. منطق التمارين بناءً على الوزن (Dynamic Workout)
+            let workoutTips = [];
+            if (weight > 100) {
+                workoutTips = [
+                    "<strong>Knee-Safe Squats:</strong> 3 sets x 10 reps (Focus on form).",
+                    "<strong>Incline Push-ups:</strong> 3 sets x 12 reps (Easier on joints).",
+                    "<strong>Brisk Walking:</strong> 20-30 mins (Best for fat loss at your weight).",
+                    "<strong>Dead Hangs:</strong> 3 sets x 20 seconds (To improve grip and posture)."
+                ];
+            } else {
+                workoutTips = [
+                    "<strong>Standard Push-ups:</strong> 4 sets x 15 reps.",
+                    "<strong>Deep Squats:</strong> 4 sets x 20 reps.",
+                    "<strong>Plank:</strong> 3 sets x 60 seconds.",
+                    "<strong>Burpees:</strong> 3 sets x 10 reps (High intensity)."
+                ];
+            }
+
+            // 4. عرض البيانات في الصفحة الثانية
+            document.getElementById('input-page').style.display = 'none';
+            document.getElementById('plan-page').style.display = 'block';
+
+            document.getElementById('calories-result').innerHTML = `Target Daily Calories: <strong>${Math.round(finalCalories)} kcal</strong>`;
+            document.getElementById('protein-result').innerHTML = `Daily Protein: ${Math.round(protein)}g`;
+
+            // ملء القوائم ديناميكياً
+            const nList = document.getElementById('nutrition-list');
+            nList.innerHTML = nutritionTips.map(tip => `<li>${tip}</li>`).join('');
+
+            const wList = document.getElementById('workout-list');
+            wList.innerHTML = workoutTips.map(tip => `<li>${tip}</li>`).join('');
+        });
+    </script>
+</body>
+</html>
